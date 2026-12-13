@@ -2,6 +2,27 @@ body{
     background-color: antiquewhite;
 }
 
+.page-navigation {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: flex;
+    gap: 8px;
+}
+
+.page-navigation a {
+    padding: 10px 18px;
+    border-radius: 8px;
+    background-color: #bd5f3b;
+    color: #fffaf0;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.page-navigation a:hover {
+    background-color: #9f4c2e;
+}
+
 .page-heading,
 .comparison-layout,
 .video-layout {
@@ -11,6 +32,7 @@ body{
 }
 
 .page-heading {
+    position: relative;
     text-align: center;
 }
 
@@ -95,6 +117,34 @@ body{
     margin: 16px 0 0;
     color: #eadfce;
     font-size: 1.05rem;
+}
+
+.tableau-section {
+    width: 90%;
+    max-width: 1000px;
+    margin: 40px auto;
+    padding: 30px;
+    border-radius: 16px;
+    background: #fffaf0;
+    color: #2f241d;
+    box-shadow: 0 12px 28px rgba(47, 36, 29, .18);
+}
+
+.tableau-section h2 {
+    margin-top: 0;
+    text-align: center;
+}
+
+.tableau-container {
+    width: 100%;
+    min-height: 700px;
+}
+
+.tableau-container iframe {
+    display: block;
+    width: 100%;
+    height: 700px;
+    border: 0;
 }
 
 .back-to-top {

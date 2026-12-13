@@ -75,11 +75,28 @@
 
         button:hover { filter: brightness(1.1); }
         button:disabled { cursor: not-allowed; opacity: .45; }
+        .page-navigation { margin-bottom: 18px; }
+        .page-navigation a {
+            display: inline-block;
+            margin: 5px;
+            padding: 10px 16px;
+            border: 1px solid var(--gold);
+            border-radius: 8px;
+            color: var(--gold);
+            font-size: .95rem;
+            font-weight: bold;
+            text-decoration: none;
+        }
+        .page-navigation a:hover { background: rgba(246, 196, 83, .15); }
         .rules { margin-top: 22px; font-size: .9rem; opacity: .75; }
     </style>
 </head>
 <body>
     <main class="game">
+        <nav class="page-navigation" aria-label="Page navigation">
+            <a href="../index.html">Resume page</a>
+            <a href="Fromscratch.html">Guitar page</a>
+        </nav>
         <h1>Blackjack</h1>
         <p class="subtitle">Get as close to 21 as possible without going over.</p>
 
