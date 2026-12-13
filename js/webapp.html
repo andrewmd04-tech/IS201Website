@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blackjack to 21</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            --felt: #12633e;
+            --felt-dark: #0b422b;
+            --gold: #f6c453;
+            --card: #fffaf0;
+            --ink: #202020;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            display: grid;
+            place-items: center;
+            padding: 24px;
+            font-family: Arial, sans-serif;
+            background: radial-gradient(circle at top, var(--felt), var(--felt-dark));
+            color: white;
+        }
+
+        .game {
+            width: min(760px, 100%);
+            padding: clamp(22px, 5vw, 42px);
+            border: 2px solid var(--gold);
+            border-radius: 22px;
+            background: rgba(0, 0, 0, .18);
+            box-shadow: 0 18px 45px rgba(0, 0, 0, .35);
+            text-align: center;
+        }
+
+        h1 { margin: 0 0 8px; color: var(--gold); }
+        .subtitle { margin: 0 0 26px; opacity: .85; }
+        .hand { margin: 22px 0; }
+        .hand h2 { margin: 0 0 12px; font-size: 1.15rem; }
+        .cards { min-height: 116px; display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; }
+
+        .card {
+            width: 72px;
+            height: 104px;
+            display: grid;
+            place-items: center;
+            border-radius: 9px;
+            background: var(--card);
+            color: var(--ink);
+            font-size: 1.4rem;
+            font-weight: bold;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, .3);
+        }
+
+        .card.red { color: #c62828; }
+        .card.hidden { background: repeating-linear-gradient(45deg, #183d77, #183d77 8px, #28579a 8px, #28579a 16px); color: transparent; }
+        .score { margin-top: 8px; color: var(--gold); font-weight: bold; }
+        #message { min-height: 28px; margin: 20px 0; font-size: 1.2rem; font-weight: bold; }
+
+        button {
+            margin: 5px;
+            padding: 12px 22px;
+            border: 0;
+            border-radius: 8px;
+            background: var(--gold);
+            color: #2f2309;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+        }
+
+        button:hover { filter: brightness(1.1); }
+        button:disabled { cursor: not-allowed; opacity: .45; }
+        .rules { margin-top: 22px; font-size: .9rem; opacity: .75; }
+    </style>
+</head>
+<body>
+    <main class="game">
+        <h1>Blackjack</h1>
+        <p class="subtitle">Get as close to 21 as possible without going over.</p>
+
+        <section class="hand" aria-labelledby="dealer-title">
+            <h2 id="dealer-title">Dealer</h2>
+            <div id="dealer-cards" class="cards"></div>
+            <div id="dealer-score" class="score"></div>
+        </section>
+
+        <section class="hand" aria-labelledby="player-title">
+            <h2 id="player-title">You</h2>
+            <div id="player-cards" class="cards"></div>
+            <div id="player-score" class="score"></div>
+        </section>
+
+        <div id="message" role="status" aria-live="polite"></div>
+        <div>
+            <button id="hit-button" type="button">Hit</button>
+            <button id="stand-button" type="button">Stand</button>
+            <button id="new-game-button" type="button">New Game</button>
+        </div>
+        <p class="rules">Dealer must draw until reaching 17. A natural blackjack wins automatically.</p>
+    </main>
+
+    <script>
+        const suits = ['♠', '♥', '♦', '♣'];
+        const ranks = [
+            { name: 'A', value: 11 }, { name: '2', value: 2 }, { name: '3', value: 3 },
+            { name: '4', value: 4 }, { name: '5', value: 5 }, { name: '6', value: 6 },
+            { name: '7', value: 7 }, { name: '8', value: 8 }, { name: '9', value: 9 },
+            { name: '10', value: 10 }, { name: 'J', value: 10 }, { name: 'Q', value: 10 },
+            { name: 'K', value: 10 }
+        ];
+
+        let deck = [];
+        let playerHand = [];
+        let dealerHand = [];
+        let gameOver = false;
+
+        const dealerCards = document.querySelector('#dealer-cards');
+        const playerCards = document.querySelector('#player-cards');
+        const dealerScore = document.querySelector('#dealer-score');
+        const playerScore = document.querySelector('#player-score');
+        const message = document.querySelector('#message');
+        const hitButton = document.querySelector('#hit-button');
+        const standButton = document.querySelector('#stand-button');
+
+        function createDeck() {
+            return suits.flatMap(suit => ranks.map(rank => ({ ...rank, suit })));
+        }
+
+        function shuffle(cards) {
+            for (let i = cards.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [cards[i], cards[j]] = [cards[j], cards[i]];
+            }
+            return cards;
+        }
+
+        function handValue(hand) {
+            let value = hand.reduce((total, card) => total + card.value, 0);
+            let aces = hand.filter(card => card.name === 'A').length;
+            while (value > 21 && aces > 0) {
+                value -= 10;
+                aces--;
+            }
+            return value;
+        }
+
+        function cardMarkup(card, hidden = false) {
+            if (hidden) return '<div class="card hidden" aria-label="Hidden card">?</div>';
+            const red = card.suit === '♥' || card.suit === '♦' ? ' red' : '';
+            return `<div class="card${red}">${card.name}${card.suit}</div>`;
+        }
+
+        function render() {
+            dealerCards.innerHTML = dealerHand.map((card, index) => cardMarkup(card, !gameOver && index === 0)).join('');
+            playerCards.innerHTML = playerHand.map(card => cardMarkup(card)).join('');
+            dealerScore.textContent = gameOver ? `Score: ${handValue(dealerHand)}` : 'Score: ?';
+            playerScore.textContent = `Score: ${handValue(playerHand)}`;
+            hitButton.disabled = gameOver;
+            standButton.disabled = gameOver;
+        }
+
+        function draw(hand) { hand.push(deck.pop()); }
+
+        function finish(text) {
+            gameOver = true;
+            message.textContent = text;
+            render();
+        }
+
+        function stand() {
+            while (handValue(dealerHand) < 17) draw(dealerHand);
+            const player = handValue(playerHand);
+            const dealer = handValue(dealerHand);
+            if (dealer > 21 || player > dealer) finish('You win!');
+            else if (player === dealer) finish('Push — it is a tie.');
+            else finish('Dealer wins.');
+        }
+
+        function hit() {
+            draw(playerHand);
+            const score = handValue(playerHand);
+            if (score > 21) finish('Bust! Dealer wins.');
+            else if (score === 21) stand();
+            else render();
+        }
+
+        function newGame() {
+            deck = shuffle(createDeck());
+            playerHand = [];
+            dealerHand = [];
+            gameOver = false;
+            message.textContent = '';
+            draw(playerHand); draw(dealerHand); draw(playerHand); draw(dealerHand);
+            if (handValue(playerHand) === 21) finish('Blackjack! You win!');
+            else render();
+        }
+
+        hitButton.addEventListener('click', hit);
+        standButton.addEventListener('click', stand);
+        document.querySelector('#new-game-button').addEventListener('click', newGame);
+        newGame();
+    </script>
+</body>
+</html>

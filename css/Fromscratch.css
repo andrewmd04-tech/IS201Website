@@ -1,0 +1,124 @@
+body{
+    background-color: antiquewhite;
+}
+
+.page-heading,
+.comparison-layout,
+.video-layout {
+    width: 90%;
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+.page-heading {
+    text-align: center;
+}
+
+.comparison-layout {
+    position: relative;
+}
+
+.video-layout {
+    display: flex;
+    justify-content: center;
+}
+
+.guitar-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    max-width: 800px;
+    margin: 0 auto;
+    padding-left: 0;
+    font-family: fantasy;
+}
+
+.guitar-card {
+    min-height: 220px;
+    padding: 22px;
+    border-radius: 12px;
+    background-color: #fffaf0;
+    color: #2f241d;
+    list-style: none;
+}
+
+.guitar-number { color: #bd5f3b; }
+
+.guitar-card ul {
+    font-size: 1.15rem;
+}
+
+.guitar-image {
+    display: block;
+    width: 100%;
+    height: 360px;
+    margin-top: 18px;
+    object-fit: contain;
+}
+
+.guitar-card h3 {
+    margin-top: 0;
+    font-family: sans-serif;
+}
+
+.video-section {
+    max-width: 800px;
+    margin: 48px auto 32px;
+    padding: 30px;
+    border-radius: 16px;
+    background: #91745b;
+    color: #fffaf0;
+    text-align: center;
+    box-shadow: 0 12px 28px rgba(47, 36, 29, .18);
+}
+
+.video-section h2 {
+    margin-top: 0;
+    color: #f6f4f3;
+}
+
+.video-container {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: 10px;
+    background: #a48165;
+}
+
+.video-container iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+.video-caption {
+    margin: 16px 0 0;
+    color: #eadfce;
+    font-size: 1.05rem;
+}
+
+.back-to-top {
+    display: block;
+    width: fit-content;
+    margin: 24px auto 40px;
+    padding: 10px 18px;
+    border-radius: 8px;
+    background-color: #bd5f3b;
+    color: #fffaf0;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.back-to-top:hover {
+    background-color: #9f4c2e;
+}
+
+@media (max-width: 600px) {
+    .guitar-list {
+        grid-template-columns: 1fr;
+    }
+
+    .video-section {
+        padding: 22px 16px;
+    }
+}
